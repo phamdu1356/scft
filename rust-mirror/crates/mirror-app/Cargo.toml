@@ -1,0 +1,17 @@
+[package]
+name = "mirror-app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+crossbeam-channel.workspace = true
+eframe.workspace = true
+egui.workspace = true
+mirror-adb = { path = "../mirror-adb" }
+mirror-capture = { path = "../mirror-capture" }
+mirror-decoder = { path = "../mirror-decoder" }
+mirror-protocol = { path = "../mirror-protocol" }
+parking_lot.workspace = true
+tracing.workspace = true
+wgpu.workspace = true

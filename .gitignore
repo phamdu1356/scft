@@ -1,2 +1,9 @@
 target/
 .claude/
+
+# AI Agent Development System
+.agents/
+
+# Antigravity project-specific agent configuration
+AGENTS.md
+GEMINI.md

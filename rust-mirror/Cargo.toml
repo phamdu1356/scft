@@ -1,0 +1,31 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/mirror-protocol",
+    "crates/mirror-adb",
+    "crates/mirror-capture",
+    "crates/mirror-decoder",
+    "crates/mirror-app",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[workspace.dependencies]
+bytes = "1"
+crossbeam-channel = "0.5"
+eframe = { version = "0.31", default-features = false, features = ["accesskit", "default_fonts", "wgpu"] }
+egui = "0.31"
+parking_lot = "0.12"
+thiserror = "2"
+tracing = "0.1"
+wgpu = { version = "24", features = ["dx12"] }
+windows = { version = "0.62", features = [
+    "Win32_Foundation",
+    "Win32_Media_MediaFoundation",
+    "Win32_System_Com",
+    "Win32_System_Ole",
+    "Win32_System_Variant",
+] }

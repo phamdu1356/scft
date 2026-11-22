@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SCFT Mirror Agent</string>
+    <string name="channel_name">SCFT Screen Mirroring</string>
+    <string name="notification_title">SCFT đang chia sẻ màn hình</string>
+    <string name="notification_text">Đang phát luồng video H.264 qua ADB localabstract</string>
+</resources>

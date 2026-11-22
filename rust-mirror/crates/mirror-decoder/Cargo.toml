@@ -1,0 +1,13 @@
+[package]
+name = "mirror-decoder"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+mirror-protocol = { path = "../mirror-protocol" }
+thiserror.workspace = true
+tracing.workspace = true
+
+[target.'cfg(target_os = "windows")'.dependencies]
+windows.workspace = true

@@ -1,0 +1,6 @@
+/target/
+android-agent/.gradle/
+android-agent/build/
+android-agent/app/build/
+android-agent/local.properties
+*.apk
