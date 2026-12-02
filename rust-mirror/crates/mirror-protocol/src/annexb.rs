@@ -304,6 +304,18 @@ mod tests {
     }
 
     #[test]
+    fn classifies_nal_types_ignoring_ref_idc_bits() {
+        assert_eq!(NalUnitType::from_nal_header(0x41), NalUnitType::NonIdrSlice);
+        assert_eq!(NalUnitType::from_nal_header(0x65), NalUnitType::IdrSlice);
+        assert_eq!(NalUnitType::from_nal_header(0x25), NalUnitType::IdrSlice);
+        assert_eq!(NalUnitType::from_nal_header(0x06), NalUnitType::Sei);
+        assert_eq!(NalUnitType::from_nal_header(0x67), NalUnitType::Sps);
+        assert_eq!(NalUnitType::from_nal_header(0x68), NalUnitType::Pps);
+        assert_eq!(NalUnitType::from_nal_header(0x09), NalUnitType::Aud);
+        assert_eq!(NalUnitType::from_nal_header(0x0c), NalUnitType::Other(12));
+    }
+
+    #[test]
     fn enforces_max_buffer_ceiling() {
         let mut splitter = AnnexBSplitter::new();
         let big = vec![0xaa; MAX_FRAME_PAYLOAD + 1];
