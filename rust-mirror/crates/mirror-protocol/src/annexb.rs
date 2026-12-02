@@ -316,6 +316,31 @@ mod tests {
     }
 
     #[test]
+    fn repeated_identical_parameter_sets_emit_config_once() {
+        let sps = [0x00, 0x00, 0x00, 0x01, 0x67, 0x42, 0x00, 0x1e];
+        let pps = [0x00, 0x00, 0x00, 0x01, 0x68, 0xce, 0x3c, 0x80];
+        let idr = [0x00, 0x00, 0x00, 0x01, 0x65, 0x88, 0x84];
+
+        let mut stream = Vec::new();
+        for _ in 0..2 {
+            stream.extend_from_slice(&sps);
+            stream.extend_from_slice(&pps);
+            stream.extend_from_slice(&idr);
+        }
+
+        let mut splitter = AnnexBSplitter::new();
+        let mut units = splitter.push(&stream).unwrap();
+        units.extend(splitter.finish().unwrap());
+
+        let configs = units.iter().filter(|u| u.is_config).count();
+        let keyframes = units.iter().filter(|u| u.is_keyframe).count();
+        assert_eq!(configs, 1);
+        assert_eq!(keyframes, 2);
+        assert_eq!(splitter.last_sps(), Some(&sps[..]));
+        assert_eq!(splitter.last_pps(), Some(&pps[..]));
+    }
+
+    #[test]
     fn enforces_max_buffer_ceiling() {
         let mut splitter = AnnexBSplitter::new();
         let big = vec![0xaa; MAX_FRAME_PAYLOAD + 1];
