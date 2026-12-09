@@ -365,6 +365,25 @@ mod tests {
     }
 
     #[test]
+    fn discards_garbage_before_first_start_code() {
+        let mut stream = vec![0xff, 0xee, 0x12];
+        stream.extend_from_slice(&[0x00, 0x00, 0x00, 0x01, 0x67, 0x42, 0x00, 0x1e]);
+        stream.extend_from_slice(&[0x00, 0x00, 0x00, 0x01, 0x68, 0xce, 0x3c, 0x80]);
+        stream.extend_from_slice(&[0x00, 0x00, 0x00, 0x01, 0x41, 0x9a, 0x22]);
+
+        let mut splitter = AnnexBSplitter::new();
+        let mut units = splitter.push(&stream).unwrap();
+        units.extend(splitter.finish().unwrap());
+
+        assert_eq!(units.len(), 2);
+        assert!(units[0].is_config);
+        assert_eq!(
+            &units[1].data[..],
+            &[0x00, 0x00, 0x00, 0x01, 0x41, 0x9a, 0x22]
+        );
+    }
+
+    #[test]
     fn enforces_max_buffer_ceiling() {
         let mut splitter = AnnexBSplitter::new();
         let big = vec![0xaa; MAX_FRAME_PAYLOAD + 1];
