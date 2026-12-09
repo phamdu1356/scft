@@ -341,6 +341,30 @@ mod tests {
     }
 
     #[test]
+    fn changed_sps_emits_new_config_packet() {
+        let sps_a = [0x00, 0x00, 0x00, 0x01, 0x67, 0x42, 0x00, 0x1e];
+        let sps_b = [0x00, 0x00, 0x00, 0x01, 0x67, 0x42, 0x00, 0x28];
+        let pps = [0x00, 0x00, 0x00, 0x01, 0x68, 0xce, 0x3c, 0x80];
+        let idr = [0x00, 0x00, 0x00, 0x01, 0x65, 0x88, 0x84];
+
+        let mut stream = Vec::new();
+        for sps in [&sps_a, &sps_b] {
+            stream.extend_from_slice(sps);
+            stream.extend_from_slice(&pps);
+            stream.extend_from_slice(&idr);
+        }
+
+        let mut splitter = AnnexBSplitter::new();
+        let mut units = splitter.push(&stream).unwrap();
+        units.extend(splitter.finish().unwrap());
+
+        let configs: Vec<_> = units.iter().filter(|u| u.is_config).collect();
+        assert_eq!(configs.len(), 2);
+        assert!(configs[1].data.starts_with(&sps_b));
+        assert_eq!(splitter.last_sps(), Some(&sps_b[..]));
+    }
+
+    #[test]
     fn enforces_max_buffer_ceiling() {
         let mut splitter = AnnexBSplitter::new();
         let big = vec![0xaa; MAX_FRAME_PAYLOAD + 1];
