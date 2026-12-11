@@ -687,4 +687,19 @@ mod tests {
         ));
         assert!(wire.is_empty());
     }
+
+    #[test]
+    fn frame_header_encode_rejects_nonzero_reserved() {
+        let header = FrameHeader {
+            frame_type: FrameType::Ping,
+            flags: 0,
+            reserved: 1,
+            pts_us: 0,
+            payload_len: 0,
+        };
+        assert!(matches!(
+            header.encode(),
+            Err(ProtocolError::InvalidHeader(_))
+        ));
+    }
 }
