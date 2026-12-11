@@ -622,4 +622,17 @@ mod tests {
             Err(ProtocolError::InvalidPayload(_))
         ));
     }
+
+    #[test]
+    fn server_hello_rejects_unknown_status_byte() {
+        let mut hdr = [0u8; SERVER_HELLO_FIXED_LEN];
+        hdr[0..4].copy_from_slice(&MAGIC);
+        hdr[4..6].copy_from_slice(&PROTOCOL_VERSION.to_be_bytes());
+        hdr[6] = 9;
+        hdr[7] = VideoCodec::H264AnnexB as u8;
+        assert!(matches!(
+            ServerHello::read_from(&mut Cursor::new(&hdr)),
+            Err(ProtocolError::InvalidHandshakeStatus(9))
+        ));
+    }
 }
