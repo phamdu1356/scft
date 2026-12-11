@@ -648,4 +648,17 @@ mod tests {
             Err(ProtocolError::InvalidCodec(0))
         ));
     }
+
+    #[test]
+    fn ping_pong_payload_must_be_eight_bytes() {
+        assert_eq!(decode_ping_pong(&encode_ping_pong(u64::MAX)).unwrap(), u64::MAX);
+        assert!(matches!(
+            decode_ping_pong(&[0u8; 7]),
+            Err(ProtocolError::InvalidPayload(_))
+        ));
+        assert!(matches!(
+            decode_ping_pong(&[0u8; 9]),
+            Err(ProtocolError::InvalidPayload(_))
+        ));
+    }
 }
