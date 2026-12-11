@@ -635,4 +635,17 @@ mod tests {
             Err(ProtocolError::InvalidHandshakeStatus(9))
         ));
     }
+
+    #[test]
+    fn server_hello_rejects_unknown_codec_byte() {
+        let mut hdr = [0u8; SERVER_HELLO_FIXED_LEN];
+        hdr[0..4].copy_from_slice(&MAGIC);
+        hdr[4..6].copy_from_slice(&PROTOCOL_VERSION.to_be_bytes());
+        hdr[6] = HandshakeStatus::Ok as u8;
+        hdr[7] = 0;
+        assert!(matches!(
+            ServerHello::read_from(&mut Cursor::new(&hdr)),
+            Err(ProtocolError::InvalidCodec(0))
+        ));
+    }
 }
