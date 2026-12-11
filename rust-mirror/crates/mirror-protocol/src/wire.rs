@@ -661,4 +661,18 @@ mod tests {
             Err(ProtocolError::InvalidPayload(_))
         ));
     }
+
+    #[test]
+    fn stream_meta_payload_must_be_ten_bytes() {
+        let meta = StreamMeta {
+            width: 720,
+            height: 1600,
+            rotation_deg: 180,
+        };
+        assert_eq!(decode_stream_meta(&encode_stream_meta(meta)).unwrap(), meta);
+        assert!(matches!(
+            decode_stream_meta(&[0u8; 9]),
+            Err(ProtocolError::InvalidPayload(_))
+        ));
+    }
 }
