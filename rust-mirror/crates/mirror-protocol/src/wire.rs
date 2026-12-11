@@ -675,4 +675,16 @@ mod tests {
             Err(ProtocolError::InvalidPayload(_))
         ));
     }
+
+    #[test]
+    fn frame_write_rejects_payload_length_mismatch() {
+        let mut frame = Frame::new(FrameType::VideoDelta, 1, Bytes::from_static(&[1, 2, 3])).unwrap();
+        frame.header.payload_len = 5;
+        let mut wire = Vec::new();
+        assert!(matches!(
+            frame.write_to(&mut wire),
+            Err(ProtocolError::InvalidHeader(_))
+        ));
+        assert!(wire.is_empty());
+    }
 }
